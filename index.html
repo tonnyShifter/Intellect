@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intellect — Wazee. What IF??</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+:root{
+  --ink:#0f1117;--ink-soft:#3a3f52;--ink-muted:#8b91a8;
+  --bg:#f5f4f0;--bg-card:#fff;
+  --green:#1a7a4a;--green-lt:#e8f5ee;
+  --gold:#c8972a;--gold-lt:#fdf5e4;
+  --red:#c0392b;--red-lt:#fdecea;
+  --purple:#6d28d9;--purple-lt:#ede9fe;
+  --border:#e2e1dc;--radius:12px;--shadow:0 2px 12px rgba(15,17,23,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--ink)}
+.login-box{width:100%;max-width:360px;text-align:center}
+.login-logo{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:#fff;letter-spacing:-1px}
+.login-logo span{color:var(--gold)}
+.login-motto{color:var(--ink-muted);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;margin:6px 0 36px}
+.login-card{background:#1c2030;border-radius:16px;padding:28px;border:1px solid #2a2f45}
+.login-card label{display:block;text-align:left;font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.login-card input{width:100%;padding:12px 16px;background:#0f1117;border:1px solid #2a2f45;border-radius:8px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:18px;outline:none;transition:border-color .2s}
+.login-card input:focus{border-color:var(--gold)}
+.btn-login{width:100%;padding:13px;background:var(--gold);color:var(--ink);border:none;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn-login:hover{opacity:.88}
+.login-error{color:#ff6b6b;font-size:13px;margin-top:10px;display:none}
+
+/* APP */
+#app{display:none}
+.topbar{background:var(--ink);color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-brand{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.5px}
+.topbar-brand span{color:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.badge-role{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:var(--gold);color:var(--ink)}
+.badge-role.member{background:#2a2f45;color:var(--ink-muted)}
+.btn-logout{background:none;border:1px solid #2a2f45;color:var(--ink-muted);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .2s}
+.btn-logout:hover{border-color:#fff;color:#fff}
+
+.nav-tabs{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:14px 18px;font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s}
+.nav-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+.nav-tab:hover:not(.active){color:var(--ink-soft)}
+
+.main{padding:20px;max-width:1000px;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.stat-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);margin-bottom:5px}
+.stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;line-height:1}
+.stat-val.green{color:var(--green)}
+.stat-val.gold{color:var(--gold)}
+.stat-val.red{color:var(--red)}
+
+.card{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card-hd{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-weight:700;font-size:14px}
+.card-body{padding:18px}
+.section-hd{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:3px}
+.section-sub{font-size:12px;color:var(--ink-muted);margin-bottom:16px}
+
+/* CONTRIBUTION GRID */
+.cg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cg{border-collapse:collapse;font-size:11.5px;width:100%}
+.cg th{background:var(--ink);color:#fff;padding:7px 8px;text-align:center;white-space:nowrap;font-weight:600;position:sticky;top:0;z-index:3}
+.cg th.nc{text-align:left;min-width:100px;position:sticky;left:0;z-index:4}
+.cg td{padding:6px 7px;text-align:right;border-bottom:1px solid #f0efe9;border-right:1px solid #f5f4f0;white-space:nowrap}
+.cg td.nc{text-align:left;font-weight:600;background:var(--bg);position:sticky;left:0;z-index:1;border-right:2px solid var(--border);font-size:12px}
+.cg tr:hover td{background:#f9f8f5}
+.cg tr:hover td.nc{background:#eeedea}
+.cg tfoot td{font-weight:700;background:#eeecea;border-top:2px solid var(--border);font-size:11px}
+.cg tfoot td.nc{background:#e5e3dc}
+
+/* cell types */
+.cp{color:var(--green);font-weight:700}           /* regular paid */
+.co{color:var(--gold);font-weight:700;font-size:10px} /* opening */
+.cl{color:var(--purple);font-weight:700}           /* lump/advance */
+.cu{color:#ccc}                                    /* unpaid */
+
+/* OVERVIEW HERO */
+.hero{background:var(--ink);border-radius:var(--radius);padding:22px;margin-bottom:18px;color:#fff}
+.hero-lbl{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--ink-muted);margin-bottom:3px}
+.hero-val{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--gold);line-height:1;margin-bottom:3px}
+.hero-sub{font-size:12px;color:#6b7280}
+
+.mrow{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.mrow:last-child{border-bottom:none}
+.mrow-name{font-weight:600;font-size:14px}
+.mrow-sub{font-size:11px;color:var(--ink-muted);margin-top:2px}
+.mrow-val{font-weight:700;font-size:14px;color:var(--green);text-align:right;white-space:nowrap;margin-left:12px}
+.pb-bg{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:5px}
+.pb-fill{height:100%;border-radius:2px;background:var(--green);transition:width .5s}
+.pb-fill.warn{background:var(--gold)}
+.pb-fill.danger{background:var(--red)}
+
+/* LOANS */
+.combo{background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.ci-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);margin-bottom:3px}
+.ci-val{font-family:'Syne',sans-serif;font-size:19px;font-weight:700}
+.ci-val.gold{color:var(--gold)}
+.ci-val.green{color:#4caf82}
+.ci-val.red{color:#ff7066}
+
+.lcard{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.lcard-hd{background:var(--ink);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.lcard-name{font-weight:700;font-size:14px}
+.lcard-bal{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--gold)}
+.lcard-stats{display:grid;grid-template-columns:repeat(4,1fr)}
+.ls{padding:10px 12px;border-right:1px solid var(--border);background:#fff}
+.ls:last-child{border-right:none}
+.ls-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-muted);margin-bottom:3px}
+.ls-val{font-weight:700;font-size:13px}
+.ls-val.red{color:var(--red)}
+.ls-val.green{color:var(--green)}
+.ls-val.gold{color:var(--gold)}
+.lcard-ft{padding:11px 14px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--gold);color:var(--ink)}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:transparent;color:var(--ink-muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn-danger{background:var(--red-lt);color:var(--red);border:1px solid #f5c6c2}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* FORMS */
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--ink);background:var(--bg-card);outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--gold)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:11px;color:var(--ink-muted);margin-bottom:12px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,17,23,.65);z-index:200;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--bg-card);border-radius:16px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-weight:700;font-size:15px}
+.modal-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-muted);line-height:1}
+.modal-body{padding:20px}
+.modal-ft{padding:13px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+
+/* REPAYMENT LIST */
+.rep-list{list-style:none}
+.rep-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rep-item:last-child{border-bottom:none}
+.rep-date{color:var(--ink-muted);font-size:11px}
+.rep-amt{font-weight:700;color:var(--green)}
+.empty{text-align:center;padding:28px;color:var(--ink-muted);font-size:13px}
+
+/* ADMIN */
+.admin-only{display:none}
+body.is-admin .admin-only{display:block}
+.admin-flex{display:none}
+body.is-admin .admin-flex{display:flex}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:11px}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:12px;height:12px;border-radius:3px}
+
+@media(max-width:600px){
+  .frow{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .main{padding:12px}
+  .hero-val{font-size:26px}
+  .lcard-stats{grid-template-columns:1fr 1fr}
+  .ls{border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Intelle<span>ct</span></div>
+    <div class="login-motto">Wazee. What IF??</div>
+    <div class="login-card">
+      <label>Enter Password</label>
+      <input type="password" id="pw-input" placeholder="••••••••" autocomplete="off">
+      <button class="btn-login" onclick="doLogin()">Enter</button>
+      <div class="login-error" id="login-err">Wrong password. Try again.</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">Intelle<span>ct</span></div>
+    <div class="topbar-right">
+      <span class="badge-role" id="role-badge">Admin</span>
+      <button class="btn-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('overview')">Overview</div>
+    <div class="nav-tab" onclick="showPage('contributions')">Contributions</div>
+    <div class="nav-tab" onclick="showPage('loans')">Loans</div>
+    <div class="nav-tab admin-only" onclick="showPage('admin')">⚙ Admin</div>
+  </div>
+
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="hero">
+        <div class="hero-lbl">Group Total Savings</div>
+        <div class="hero-val" id="ov-total">KES 0</div>
+        <div class="hero-sub">Total contributions + shares earned</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-lbl">Contributions</div><div class="stat-val" id="ov-c">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Cash at Hand</div><div class="stat-val green" id="ov-cash">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Loans Outstanding</div><div class="stat-val red" id="ov-l">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Total Shares</div><div class="stat-val gold" id="ov-sh">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Tx Costs</div><div class="stat-val" id="ov-tx">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Members</div><div class="stat-val">6</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Member Snapshot</div></div>
+        <div class="card-body" id="ov-members"></div>
+      </div>
+    </div>
+
+    <!-- CONTRIBUTIONS -->
+    <div class="page" id="page-contributions">
+      <div class="section-hd">Contributions</div>
+      <div class="section-sub">All amounts as recorded • hover a cell for payment date & notes</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div> Opening balance</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div> Regular payment</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div> Lump / advance</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#ddd"></div> No payment</div>
+      </div>
+      <div class="card" style="overflow:hidden">
+        <div class="cg-wrap">
+          <table class="cg" id="cg-table"></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Member Totals</div></div>
+        <div class="card-body" id="cg-totals"></div>
+      </div>
+
+      <!-- Admin: record contribution -->
+      <div class="card admin-only">
+        <div class="card-hd"><div class="card-title">⚙ Record / Update Contribution</div></div>
+        <div class="card-body">
+          <p class="hint">Select member, month and enter the amount. If the month already has an entry it will be updated.</p>
+          <div class="frow">
+            <div class="fg"><label>Member</label><select id="mc-mem"></select></div>
+            <div class="fg"><label>Month</label><select id="mc-mon"></select></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Amount (KES)</label><input type="number" id="mc-amt" placeholder="5000"></div>
+            <div class="fg"><label>Date Paid</label><input type="date" id="mc-date"></div>
+          </div>
+          <div class="fg"><label>Note (optional)</label><input type="text" id="mc-note" placeholder="e.g. lump sum, opening balance…"></div>
+          <button class="btn btn-primary" onclick="recordContrib()">Save Contribution</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOANS -->
+    <div class="page" id="page-loans">
+      <div class="section-hd">Loans & Shares</div>
+      <div class="section-sub">Outstanding balances, interest collected, transaction costs, and shares per member</div>
+      <div class="combo" id="loans-combo"></div>
+      <div id="loans-list"></div>
+      <div class="card admin-only">
+        <div class="card-hd"><div class="card-title">⚙ Record New Loan</div></div>
+        <div class="card-body">
+          <div class="frow">
+            <div class="fg"><label>Member</label><select id="nl-mem"></select></div>
+            <div class="fg"><label>Principal (KES)</label><input type="number" id="nl-prin" placeholder="10000"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Date Issued</label><input type="date" id="nl-date"></div>
+            <div class="fg"><label>Transaction Cost (KES)</label><input type="number" id="nl-tx" placeholder="40"></div>
+          </div>
+          <div class="fg"><label>Notes</label><input type="text" id="nl-notes" placeholder="e.g. emergency, business…"></div>
+          <p class="hint">Interest is 10% flat fee — calculated automatically on save.</p>
+          <button class="btn btn-primary" onclick="addLoan()">Record Loan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page admin-only" id="page-admin">
+      <div class="section-hd">Admin Panel</div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Update Group Summary</div></div>
+        <div class="card-body">
+          <p class="hint">Update these figures whenever the group statement changes.</p>
+          <div class="frow">
+            <div class="fg"><label>Total Contributions (KES)</label><input type="number" id="gs-contrib" placeholder="665000"></div>
+            <div class="fg"><label>Cash at Hand (KES)</label><input type="number" id="gs-cash" placeholder="284300"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Total Loans (KES)</label><input type="number" id="gs-loans" placeholder="542800"></div>
+            <div class="fg"><label>Total Shares (KES)</label><input type="number" id="gs-shares" placeholder="162313"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Transaction Costs (KES)</label><input type="number" id="gs-tx" placeholder="5858"></div>
+            <div class="fg"><label>Total Savings (KES)</label><input type="number" id="gs-total" placeholder="827313"></div>
+          </div>
+          <button class="btn btn-primary" onclick="updateGroupSummary()">Update Group Summary</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Change Passwords</div></div>
+        <div class="card-body">
+          <div class="frow">
+            <div class="fg"><label>Admin Password</label><input type="password" id="new-apw" placeholder="New admin password"></div>
+            <div class="fg"><label>Member Password</label><input type="password" id="new-mpw" placeholder="New member password"></div>
+          </div>
+          <button class="btn btn-primary" onclick="changePw()">Update Passwords</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Loan Detail -->
+<div class="overlay" id="loan-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="lm-title">Loan Details</div>
+      <button class="modal-x" onclick="closeModal('loan-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="lm-body"></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('loan-modal')">Close</button>
+      <button class="btn btn-primary btn-sm admin-only" onclick="openRepayModal()">+ Record Repayment</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Repayment -->
+<div class="overlay" id="repay-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Record Repayment</div>
+      <button class="modal-x" onclick="closeModal('repay-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Date</label><input type="date" id="rp-date"></div>
+      <div class="fg"><label>Principal Paid (KES)</label><input type="number" id="rp-prin" placeholder="0"></div>
+      <div class="fg"><label>Interest Paid (KES)</label><input type="number" id="rp-int" placeholder="0"></div>
+      <div class="fg"><label>Transaction Cost (KES)</label><input type="number" id="rp-tx" placeholder="0"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('repay-modal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRepayment()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  SEED — exact data from spreadsheet
+//  Contributions stored as: { 'YYYY-MM': { amount, date, note } }
+//  Months with no entry = member didn't contribute that month
+// ════════════════════════════════════════════════════
+const SEED = {
+  adminPw: 'MuneneOne',
+  memberPw: 'Whatif',
+  members: [
+    {id:'m1',name:'Jeremiah Mbindyo',short:'Jeremih'},
+    {id:'m2',name:'Dennis Munene',short:'Munene'},
+    {id:'m3',name:'Kelvin Macharia',short:'Macharia'},
+    {id:'m4',name:'Kelvin Osumo Simba',short:'Simba'},
+    {id:'m5',name:'Dalton Mangela',short:'Dalton'},
+    {id:'m6',name:'Samson Mwaura',short:'Mwaura'},
+  ],
+  contributions: {
+    // ── JEREMIH: KES 109,000 ✓ — from screenshot ──
+    // Nov 2024: 29,000 opening | Dec 2024: 5 Dec 3,000 + 28 Dec 3,000 = 6,000
+    // Jan 2025: 27 Jan 4,000 | Feb: none | Mar: 2 Mar 4,000 + 29 Mar 4,000 = 8,000
+    // Apr, May 2025: none | Jun–Nov 2025: 4,000 each
+    // Dec 2025: 1 Dec 4,000 + 30 Dec 4,000 = 8,000
+    // Jan–Jun 2026: 5,000 each
+    m1:{
+      '2024-11':{amount:29000,date:'2024-11-24',note:'Opening balance'},
+      '2024-12':{amount:6000, date:'2024-12-05', note:'Two payments: 5 Dec (3,000) + 28 Dec (3,000)'},
+      '2025-01':{amount:4000, date:'2025-01-27'},
+      '2025-03':{amount:8000, date:'2025-03-02', note:'Two payments: 2 Mar (4,000) + 29 Mar (4,000)'},
+      '2025-06':{amount:4000, date:'2025-06-01'},
+      '2025-07':{amount:4000, date:'2025-07-01'},
+      '2025-08':{amount:4000, date:'2025-08-01'},
+      '2025-09':{amount:4000, date:'2025-09-01'},
+      '2025-10':{amount:4000, date:'2025-10-01'},
+      '2025-11':{amount:4000, date:'2025-11-01'},
+      '2025-12':{amount:8000, date:'2025-12-01', note:'Two payments: 1 Dec (4,000) + 30 Dec (4,000)'},
+      '2026-01':{amount:5000, date:'2026-01-01'},
+      '2026-02':{amount:5000, date:'2026-02-01'},
+      '2026-03':{amount:5000, date:'2026-03-01'},
+      '2026-04':{amount:5000, date:'2026-04-01'},
+      '2026-05':{amount:5000, date:'2026-05-01'},
+      '2026-06':{amount:5000, date:'2026-06-05'},
+    },
+    // ── MUNENE: KES 109,000 ✓ — from screenshot ──
+    // Nov 2024: 29,000 opening | Dec 2024: 5 Dec 3,000 + 29 Dec 3,000 = 6,000
+    // Jan 2025: none | Feb 2025: 4 Feb 4,000
+    // Mar–Dec 2025: 4,000 each (10 months)
+    // Jan–Jun 2026: 5,000 each
+    m2:{
+      '2024-11':{amount:29000,date:'2024-11-24',note:'Opening balance'},
+      '2024-12':{amount:6000, date:'2024-12-05', note:'Two payments: 5 Dec (3,000) + 29 Dec (3,000)'},
+      '2025-02':{amount:4000, date:'2025-02-04'},
+      '2025-03':{amount:4000, date:'2025-03-01'},
+      '2025-04':{amount:4000, date:'2025-04-01'},
+      '2025-05':{amount:4000, date:'2025-05-02'},
+      '2025-06':{amount:4000, date:'2025-06-03'},
+      '2025-07':{amount:4000, date:'2025-07-01'},
+      '2025-08':{amount:4000, date:'2025-08-05'},
+      '2025-09':{amount:4000, date:'2025-09-01'},
+      '2025-10':{amount:4000, date:'2025-10-01'},
+      '2025-11':{amount:4000, date:'2025-11-01'},
+      '2025-12':{amount:4000, date:'2025-12-01'},
+      '2026-01':{amount:5000, date:'2026-01-01'},
+      '2026-02':{amount:5000, date:'2026-02-02'},
+      '2026-03':{amount:5000, date:'2026-03-02'},
+      '2026-04':{amount:5000, date:'2026-04-02'},
+      '2026-05':{amount:5000, date:'2026-05-02'},
+      '2026-06':{amount:5000, date:'2026-06-01'},
+    },
+    // ── MACHARIA: KES 109,000 ✓ — from screenshot ──
+    // Nov 2024: 29,000 opening | Dec 2024: 5 Dec 3,000 + 30 Dec 3,000 = 6,000
+    // Jan 2025: none | Feb 2025: 2 Feb 4,000 | Mar: 5 Mar 4,000
+    // Apr: 21 Apr 4,000 (sheet had 31 Apr, admin confirmed 21 Apr)
+    // May: 7 May | Jun: 1 Jun | Jul: 2 Jul | Aug–Dec 2025: 4,000 each
+    // Jan–Jun 2026: 5,000 each
+    m3:{
+      '2024-11':{amount:29000,date:'2024-11-24',note:'Opening balance'},
+      '2024-12':{amount:6000, date:'2024-12-05', note:'Two payments: 5 Dec (3,000) + 30 Dec (3,000)'},
+      '2025-02':{amount:4000, date:'2025-02-02'},
+      '2025-03':{amount:4000, date:'2025-03-05'},
+      '2025-04':{amount:4000, date:'2025-04-21', note:'Sheet had 31 Apr (invalid), corrected to 21 Apr'},
+      '2025-05':{amount:4000, date:'2025-05-07'},
+      '2025-06':{amount:4000, date:'2025-06-01'},
+      '2025-07':{amount:4000, date:'2025-07-02'},
+      '2025-08':{amount:4000, date:'2025-08-01'},
+      '2025-09':{amount:4000, date:'2025-09-01'},
+      '2025-10':{amount:4000, date:'2025-10-01'},
+      '2025-11':{amount:4000, date:'2025-11-01'},
+      '2025-12':{amount:4000, date:'2025-12-01'},
+      '2026-01':{amount:5000, date:'2026-01-01'},
+      '2026-02':{amount:5000, date:'2026-02-02'},
+      '2026-03':{amount:5000, date:'2026-03-02'},
+      '2026-04':{amount:5000, date:'2026-04-01'},
+      '2026-05':{amount:5000, date:'2026-05-01'},
+      '2026-06':{amount:5000, date:'2026-06-05'},
+    },
+    // ── SIMBA: KES 120,000 ✓ — from screenshot ──
+    // Block 1 (30/DD/2025): Jan–Dec 2025 = 12 × 4,000 = 48,000
+    // Block 2 catch-up (1/MM/2025): Jun–Dec 2025 = 7 × 4,000 = 28,000
+    // Jan 2026: 5,000 regular + 4,000 catch-up = 9,000
+    // Feb–Aug 2026: 35,000 lump sum (7 × 5,000 paid upfront)
+    m4:{
+      '2025-01':{amount:4000, date:'2025-01-30'},
+      '2025-02':{amount:4000, date:'2025-02-26'},
+      '2025-03':{amount:4000, date:'2025-03-29'},
+      '2025-04':{amount:4000, date:'2025-04-29'},
+      '2025-05':{amount:4000, date:'2025-05-29'},
+      '2025-06':{amount:8000, date:'2025-06-29', note:'Two payments: 29 Jun (4,000) + catch-up 1 Jun (4,000)'},
+      '2025-07':{amount:8000, date:'2025-07-29', note:'Two payments: 29 Jul (4,000) + catch-up 1 Jul (4,000)'},
+      '2025-08':{amount:8000, date:'2025-08-29', note:'Two payments: 29 Aug (4,000) + catch-up 1 Aug (4,000)'},
+      '2025-09':{amount:8000, date:'2025-09-30', note:'Two payments: 30 Sep (4,000) + catch-up 1 Sep (4,000)'},
+      '2025-10':{amount:8000, date:'2025-10-30', note:'Two payments: 30 Oct (4,000) + catch-up 1 Oct (4,000)'},
+      '2025-11':{amount:8000, date:'2025-11-30', note:'Two payments: 30 Nov (4,000) + catch-up 1 Nov (4,000)'},
+      '2025-12':{amount:8000, date:'2025-12-30', note:'Two payments: 30 Dec (4,000) + catch-up 1 Dec (4,000)'},
+      '2026-01':{amount:9000, date:'2026-01-01', note:'5,000 regular (1 Jan) + 4,000 catch-up'},
+      '2026-02':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-03':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-04':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-05':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-06':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-07':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+      '2026-08':{amount:5000, date:'2026-02-01', note:'Lump sum Feb–Aug 2026 (KES 35,000 paid upfront)'},
+    },
+    // ── DALTON: KES 123,000 ✓ — from screenshot ──
+    // Rows 1–12: Jan–Dec 2025 = 12 × 4,000 = 48,000
+    // Rows 13–16: Sep–Dec 2025 catch-up = 4 × 4,000 = 16,000
+    // 4 Jan 2026: 4,000 | 2 Feb 2026: 5,000 | 1 Mar 2026: 5,000
+    // Apr 2026: 1 Apr 5,000 + 10 Apr 15,000 = 20,000
+    // May 2026: 1 May 5,000 + 11 May 15,000 = 20,000
+    // 1 Jun 2026: 5,000
+    m5:{
+      '2025-01':{amount:4000,  date:'2025-01-01'},
+      '2025-02':{amount:4000,  date:'2025-02-01'},
+      '2025-03':{amount:4000,  date:'2025-03-01'},
+      '2025-04':{amount:4000,  date:'2025-04-01'},
+      '2025-05':{amount:4000,  date:'2025-05-01'},
+      '2025-06':{amount:4000,  date:'2025-06-01'},
+      '2025-07':{amount:4000,  date:'2025-07-01'},
+      '2025-08':{amount:4000,  date:'2025-08-01'},
+      '2025-09':{amount:8000,  date:'2025-09-01', note:'Two payments: regular (1 Sep) + catch-up (1 Sep)'},
+      '2025-10':{amount:8000,  date:'2025-10-01', note:'Two payments: regular (1 Oct) + catch-up (1 Oct)'},
+      '2025-11':{amount:8000,  date:'2025-11-01', note:'Two payments: regular (1 Nov) + catch-up (1 Nov)'},
+      '2025-12':{amount:8000,  date:'2025-12-01', note:'Two payments: regular (1 Dec) + catch-up (1 Dec)'},
+      '2026-01':{amount:4000,  date:'2026-01-04'},
+      '2026-02':{amount:5000,  date:'2026-02-02'},
+      '2026-03':{amount:5000,  date:'2026-03-01'},
+      '2026-04':{amount:20000, date:'2026-04-01', note:'Two payments: 1 Apr (5,000) + 10 Apr advance (15,000)'},
+      '2026-05':{amount:20000, date:'2026-05-01', note:'Two payments: 1 May (5,000) + 11 May advance (15,000)'},
+      '2026-06':{amount:5000,  date:'2026-06-01'},
+    },
+    // ── MWAURA: KES 95,000 ✓ — from screenshot ──
+    // 9 Dec 2025: opening lump sum 70,000
+    // 6 Jan, 2 Feb, 1 Mar, 2 Apr, 5 May 2026: 5,000 each
+    m6:{
+      '2025-12':{amount:70000, date:'2025-12-09', note:'Opening lump sum'},
+      '2026-01':{amount:5000,  date:'2026-01-06'},
+      '2026-02':{amount:5000,  date:'2026-02-02'},
+      '2026-03':{amount:5000,  date:'2026-03-01'},
+      '2026-04':{amount:5000,  date:'2026-04-02'},
+      '2026-05':{amount:5000,  date:'2026-05-05'},
+    },
+  },
+  loans:[
+    {id:'l1',memberId:'m1',memberName:'Jeremiah Mbindyo',balance:81200,interestPaid:50370,txCost:1646,shares:48724,repayments:[]},
+    {id:'l2',memberId:'m2',memberName:'Dennis Munene',balance:112800,interestPaid:2025,txCost:395,shares:1630,repayments:[]},
+    {id:'l3',memberId:'m3',memberName:'Kelvin Macharia',balance:78800,interestPaid:13880,txCost:1265,shares:12615,repayments:[]},
+    {id:'l4',memberId:'m4',memberName:'Kelvin Osumo Simba',balance:39000,interestPaid:31000,txCost:384,shares:30642,repayments:[]},
+    {id:'l5',memberId:'m5',memberName:'Dalton Mangela',balance:127000,interestPaid:62250,txCost:2168,shares:60082,repayments:[]},
+    {id:'l6',memberId:'m6',memberName:'Samson Mwaura',balance:104000,interestPaid:18050,txCost:1960,shares:12630,repayments:[]},
+  ],
+  groupSummary:{totalContributions:665000,cashAtHand:284300,totalLoans:542800,totalShares:162313,totalTransactionCosts:5858,totalSavings:827313},
+};
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+function loadState(){
+  try{const r=localStorage.getItem('intellect_v3');if(r)return JSON.parse(r);}catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function saveState(){localStorage.setItem('intellect_v3',JSON.stringify(state));}
+let state=loadState(), isAdmin=false, activeLoanId=null;
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+const fmt=n=>'KES '+Number(n||0).toLocaleString();
+const fmtShort=n=>{const v=Number(n||0);return v>=1000?(v/1000).toFixed(v%1000===0?0:1)+'K':String(v)};
+
+function monthLabel(ym){
+  const[y,m]=ym.split('-');
+  return new Date(y,m-1).toLocaleString('en-KE',{month:'short',year:'2-digit'});
+}
+
+// Generate all months from Nov 2024 to max of (current month OR latest month in contributions)
+function allMonths(){
+  const months=[];
+  // Find the latest month across all contributions
+  let maxYM='2024-11';
+  Object.values(state.contributions).forEach(c=>{
+    Object.keys(c).forEach(ym=>{if(ym>maxYM)maxYM=ym;});
+  });
+  const now=new Date();
+  const nowYM=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const endYM=maxYM>nowYM?maxYM:nowYM;
+
+  let y=2024,m=11;
+  const [ey,em]=endYM.split('-').map(Number);
+  while(y<ey||(y===ey&&m<=em)){
+    months.push(`${y}-${String(m).padStart(2,'0')}`);
+    if(++m>12){m=1;y++;}
+  }
+  return months;
+}
+
+function memberTotal(id){
+  return Object.values(state.contributions[id]||{}).reduce((s,v)=>s+(v.amount||0),0);
+}
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  setTimeout(()=>t.className='toast',2800);
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════
+function doLogin(){
+  const pw=document.getElementById('pw-input').value.trim();
+  if(pw===state.adminPw){isAdmin=true;launch();}
+  else if(pw===state.memberPw){isAdmin=false;launch();}
+  else{document.getElementById('login-err').style.display='block';document.getElementById('pw-input').value='';}
+}
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function launch(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.body.classList.toggle('is-admin',isAdmin);
+  document.getElementById('role-badge').textContent=isAdmin?'Admin':'Member';
+  document.getElementById('role-badge').className='badge-role'+(isAdmin?'':' member');
+  populateDropdowns();renderAll();
+}
+function doLogout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('pw-input').value='';
+  document.getElementById('login-err').style.display='none';
+  document.body.classList.remove('is-admin');
+}
+
+// ════════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════════
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const idx={overview:0,contributions:1,loans:2,admin:3};
+  const tabs=document.querySelectorAll('.nav-tab');
+  if(tabs[idx[p]])tabs[idx[p]].classList.add('active');
+}
+
+// ════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════
+function renderAll(){renderOverview();renderContributions();renderLoans();renderAdmin();}
+
+// ── OVERVIEW ──
+function renderOverview(){
+  const s=state.groupSummary;
+  document.getElementById('ov-total').textContent=fmt(s.totalSavings);
+  document.getElementById('ov-c').textContent=fmt(s.totalContributions);
+  document.getElementById('ov-cash').textContent=fmt(s.cashAtHand);
+  document.getElementById('ov-l').textContent=fmt(s.totalLoans);
+  document.getElementById('ov-sh').textContent=fmt(s.totalShares);
+  document.getElementById('ov-tx').textContent=fmt(s.totalTransactionCosts);
+
+  document.getElementById('ov-members').innerHTML=state.members.map(m=>{
+    const sav=memberTotal(m.id);
+    const loan=state.loans.find(l=>l.memberId===m.id);
+    const bal=loan?loan.balance:0;
+    const pct=sav>0?Math.min(100,Math.round(bal/sav*100)):0;
+    const cls=pct>80?'danger':pct>60?'warn':'';
+    return`<div class="mrow">
+      <div style="flex:1;min-width:0">
+        <div class="mrow-name">${m.name}</div>
+        <div class="mrow-sub">Loan: ${fmt(bal)} &nbsp;·&nbsp; <span style="color:var(--gold)">Shares: ${fmt(loan?loan.shares:0)}</span></div>
+        <div class="pb-bg"><div class="pb-fill ${cls}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="mrow-val">${fmt(sav)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── CONTRIBUTIONS GRID ──
+function renderContributions(){
+  const months=allMonths();
+  const members=state.members;
+
+  let h='<thead><tr><th class="nc">Member</th>';
+  months.forEach(ym=>{h+=`<th title="${ym}">${monthLabel(ym)}</th>`;});
+  h+='<th>Total</th></tr></thead><tbody>';
+
+  members.forEach(m=>{
+    const c=state.contributions[m.id]||{};
+    let tot=0;
+    h+=`<tr><td class="nc">${m.short}</td>`;
+    months.forEach(ym=>{
+      const e=c[ym];
+      if(e&&e.amount>0){
+        tot+=e.amount;
+        const isOpening=e.note&&(e.note.toLowerCase().includes('opening'));
+        const isLump=e.note&&(e.note.toLowerCase().includes('lump')||e.note.toLowerCase().includes('advance'));
+        const cls=isOpening?'co':isLump?'cl':'cp';
+        const tip=`${e.date||ym}${e.note?' | '+e.note:''}`;
+        h+=`<td class="${cls}" title="${tip}">${fmtShort(e.amount)}</td>`;
+      } else {
+        h+='<td class="cu">—</td>';
+      }
+    });
+    h+=`<td style="font-weight:700;color:var(--green);white-space:nowrap">${fmt(tot)}</td></tr>`;
+  });
+  h+='</tbody>';
+
+  // Totals footer
+  h+='<tfoot><tr><td class="nc">Month Total</td>';
+  let grand=0;
+  months.forEach(ym=>{
+    let s=0;
+    members.forEach(m=>{const e=(state.contributions[m.id]||{})[ym];if(e)s+=e.amount||0;});
+    grand+=s;
+    h+=`<td style="white-space:nowrap">${s>0?fmt(s):'—'}</td>`;
+  });
+  h+=`<td style="color:var(--green);white-space:nowrap">${fmt(grand)}</td></tr></tfoot>`;
+
+  document.getElementById('cg-table').innerHTML=h;
+
+  // Member totals
+  document.getElementById('cg-totals').innerHTML=members.map(m=>`
+    <div class="mrow">
+      <div class="mrow-name">${m.name}</div>
+      <div class="mrow-val">${fmt(memberTotal(m.id))}</div>
+    </div>`).join('');
+}
+
+// ── LOANS ──
+function renderLoans(){
+  const loans=state.loans;
+  const tBal=loans.reduce((s,l)=>s+l.balance,0);
+  const tInt=loans.reduce((s,l)=>s+l.interestPaid,0);
+  const tTx=loans.reduce((s,l)=>s+l.txCost,0);
+  const tSh=loans.reduce((s,l)=>s+l.shares,0);
+
+  document.getElementById('loans-combo').innerHTML=`
+    <div><div class="ci-lbl">Total Outstanding</div><div class="ci-val red">${fmt(tBal)}</div></div>
+    <div><div class="ci-lbl">Interest Collected</div><div class="ci-val green">${fmt(tInt)}</div></div>
+    <div><div class="ci-lbl">Transaction Costs</div><div class="ci-val">${fmt(tTx)}</div></div>
+    <div><div class="ci-lbl">Total Shares Earned</div><div class="ci-val gold">${fmt(tSh)}</div></div>`;
+
+  document.getElementById('loans-list').innerHTML=loans.map(l=>{
+    const sav=memberTotal(l.memberId);
+    const pct=sav>0?Math.min(100,Math.round(l.balance/sav*100)):0;
+    const cls=pct>80?'danger':pct>60?'warn':'';
+    return`<div class="lcard">
+      <div class="lcard-hd">
+        <div class="lcard-name">${l.memberName}</div>
+        <div class="lcard-bal">${fmt(l.balance)} owed</div>
+      </div>
+      <div class="lcard-stats">
+        <div class="ls"><div class="ls-lbl">Balance</div><div class="ls-val red">${fmt(l.balance)}</div></div>
+        <div class="ls"><div class="ls-lbl">Interest Paid</div><div class="ls-val green">${fmt(l.interestPaid)}</div></div>
+        <div class="ls"><div class="ls-lbl">Tx Costs</div><div class="ls-val">${fmt(l.txCost)}</div></div>
+        <div class="ls"><div class="ls-lbl">Shares</div><div class="ls-val gold">${fmt(l.shares)}</div></div>
+      </div>
+      <div class="lcard-ft">
+        <div style="flex:1">
+          <div class="pb-bg"><div class="pb-fill ${cls}" style="width:${pct}%"></div></div>
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:3px">${pct}% of savings out as loan</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-left:12px;flex-shrink:0" onclick="viewLoan('${l.id}')">Details</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── ADMIN ──
+function renderAdmin(){
+  const s=state.groupSummary;
+  document.getElementById('gs-contrib').value=s.totalContributions||'';
+  document.getElementById('gs-cash').value=s.cashAtHand||'';
+  document.getElementById('gs-loans').value=s.totalLoans||'';
+  document.getElementById('gs-shares').value=s.totalShares||'';
+  document.getElementById('gs-tx').value=s.totalTransactionCosts||'';
+  document.getElementById('gs-total').value=s.totalSavings||'';
+}
+
+// ── LOAN DETAIL MODAL ──
+function viewLoan(id){
+  activeLoanId=id;
+  const l=state.loans.find(x=>x.id===id);
+  if(!l)return;
+  document.getElementById('lm-title').textContent=l.memberName+' — Loan Detail';
+  const reps=l.repayments||[];
+  const repHtml=reps.length===0
+    ?'<div class="empty">No repayments recorded yet.</div>'
+    :`<p style="font-weight:700;font-size:13px;margin-bottom:10px">Repayment History</p>
+      <ul class="rep-list">${reps.map((r,i)=>`
+        <li class="rep-item">
+          <div>
+            <div style="font-weight:600">#${i+1} — ${r.date}</div>
+            <div class="rep-date">Principal: ${fmt(r.prin)} · Interest: ${fmt(r.int)} · Tx: ${fmt(r.tx)}</div>
+          </div>
+          <div class="rep-amt">${fmt((r.prin||0)+(r.int||0))}</div>
+        </li>`).join('')}</ul>`;
+  document.getElementById('lm-body').innerHTML=`
+    <div class="lcard-stats" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px">
+      <div class="ls"><div class="ls-lbl">Balance</div><div class="ls-val red">${fmt(l.balance)}</div></div>
+      <div class="ls"><div class="ls-lbl">Interest Paid</div><div class="ls-val green">${fmt(l.interestPaid)}</div></div>
+      <div class="ls"><div class="ls-lbl">Tx Costs</div><div class="ls-val">${fmt(l.txCost)}</div></div>
+      <div class="ls"><div class="ls-lbl">Shares</div><div class="ls-val gold">${fmt(l.shares)}</div></div>
+    </div>${repHtml}`;
+  openModal('loan-modal');
+}
+
+function openRepayModal(){
+  closeModal('loan-modal');
+  document.getElementById('rp-date').value=new Date().toISOString().split('T')[0];
+  ['rp-prin','rp-int','rp-tx'].forEach(id=>document.getElementById(id).value='');
+  openModal('repay-modal');
+}
+function saveRepayment(){
+  if(!isAdmin)return;
+  const date=document.getElementById('rp-date').value;
+  const prin=parseFloat(document.getElementById('rp-prin').value)||0;
+  const int=parseFloat(document.getElementById('rp-int').value)||0;
+  const tx=parseFloat(document.getElementById('rp-tx').value)||0;
+  if(!date){showToast('Enter a date','err');return;}
+  const l=state.loans.find(x=>x.id===activeLoanId);
+  if(!l)return;
+  if(!l.repayments)l.repayments=[];
+  l.repayments.push({date,prin,int,tx});
+  l.balance=Math.max(0,l.balance-prin);
+  l.interestPaid+=int;
+  l.txCost+=tx;
+  l.shares=l.interestPaid-l.txCost;
+  saveState();closeModal('repay-modal');renderLoans();renderOverview();
+  showToast('Repayment saved ✓');
+}
+
+// ── RECORD CONTRIBUTION ──
+function recordContrib(){
+  if(!isAdmin)return;
+  const mid=document.getElementById('mc-mem').value;
+  const mon=document.getElementById('mc-mon').value;
+  const amt=parseFloat(document.getElementById('mc-amt').value);
+  const date=document.getElementById('mc-date').value;
+  const note=document.getElementById('mc-note').value.trim();
+  if(!mid||!mon||!amt){showToast('Fill member, month and amount','err');return;}
+  if(!state.contributions[mid])state.contributions[mid]={};
+  state.contributions[mid][mon]={amount:amt,date:date||mon,note:note||undefined};
+  saveState();renderContributions();renderOverview();
+  const m=state.members.find(x=>x.id===mid);
+  showToast(`${m.short}: ${fmt(amt)} for ${monthLabel(mon)} saved ✓`);
+  // Reset amount
+  document.getElementById('mc-amt').value='';
+  document.getElementById('mc-note').value='';
+}
+
+// ── ADD LOAN ──
+function addLoan(){
+  if(!isAdmin)return;
+  const mid=document.getElementById('nl-mem').value;
+  const prin=parseFloat(document.getElementById('nl-prin').value);
+  const date=document.getElementById('nl-date').value;
+  const tx=parseFloat(document.getElementById('nl-tx').value)||0;
+  const notes=document.getElementById('nl-notes').value;
+  if(!mid||!prin){showToast('Fill member and principal','err');return;}
+  const member=state.members.find(m=>m.id===mid);
+  const existing=state.loans.find(l=>l.memberId===mid);
+  if(existing){
+    existing.balance+=prin;
+    existing.txCost+=tx;
+    existing.shares=existing.interestPaid-existing.txCost;
+    if(notes&&!existing.notes)existing.notes=notes;
+  } else {
+    state.loans.push({id:'l'+Date.now(),memberId:mid,memberName:member.name,balance:prin,interestPaid:0,txCost:tx,shares:-tx,repayments:[]});
+  }
+  saveState();renderLoans();
+  showToast(`Loan ${fmt(prin)} for ${member.short} recorded ✓`);
+  ['nl-prin','nl-tx','nl-notes'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ── UPDATE GROUP SUMMARY ──
+function updateGroupSummary(){
+  if(!isAdmin)return;
+  state.groupSummary={
+    totalContributions:parseFloat(document.getElementById('gs-contrib').value)||0,
+    cashAtHand:parseFloat(document.getElementById('gs-cash').value)||0,
+    totalLoans:parseFloat(document.getElementById('gs-loans').value)||0,
+    totalShares:parseFloat(document.getElementById('gs-shares').value)||0,
+    totalTransactionCosts:parseFloat(document.getElementById('gs-tx').value)||0,
+    totalSavings:parseFloat(document.getElementById('gs-total').value)||0,
+  };
+  saveState();renderOverview();
+  showToast('Group summary updated ✓');
+}
+
+// ── CHANGE PASSWORDS ──
+function changePw(){
+  if(!isAdmin)return;
+  const ap=document.getElementById('new-apw').value.trim();
+  const mp=document.getElementById('new-mpw').value.trim();
+  if(ap)state.adminPw=ap;
+  if(mp)state.memberPw=mp;
+  saveState();showToast('Passwords updated ✓');
+}
+
+// ── POPULATE DROPDOWNS ──
+function populateDropdowns(){
+  const months=allMonths();
+  // Add future months too for contributions (up to 12 months ahead)
+  const futureMons=[];
+  const last=months[months.length-1];
+  let[y,m]=last.split('-').map(Number);
+  for(let i=0;i<12;i++){
+    if(++m>12){m=1;y++;}
+    futureMons.push(`${y}-${String(m).padStart(2,'0')}`);
+  }
+  const allM=[...months,...futureMons];
+
+  const mOpts=state.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  const moOpts=allM.map(ym=>`<option value="${ym}">${monthLabel(ym)}</option>`).join('');
+  ['mc-mem','nl-mem'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=mOpts;});
+  const mc=document.getElementById('mc-mon');if(mc)mc.innerHTML=moOpts;
+  const today=new Date().toISOString().split('T')[0];
+  ['mc-date','nl-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
+}
+</script>
+</body>
+</html>
