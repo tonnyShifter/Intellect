@@ -554,14 +554,64 @@ const SEED = {
 };
 
 // ════════════════════════════════════════════════════
+//  FIREBASE CONFIG
+// ════════════════════════════════════════════════════
+const FB_CONFIG = {
+  apiKey: "AIzaSyBfHo97hGIbObFYJszLP_iYZESD0ZrogTM",
+  authDomain: "intellect-chamaa.firebaseapp.com",
+  databaseURL: "https://intellect-chamaa-default-rtdb.firebaseio.com",
+  projectId: "intellect-chamaa",
+  storageBucket: "intellect-chamaa.firebasestorage.app",
+  messagingSenderId: "193043111616",
+  appId: "1:193043111616:web:3eece40f2f9aea14e1d725"
+};
+
+// ════════════════════════════════════════════════════
 //  STATE
 // ════════════════════════════════════════════════════
-function loadState(){
-  try{const r=localStorage.getItem('intellect_v3');if(r)return JSON.parse(r);}catch(e){}
-  return JSON.parse(JSON.stringify(SEED));
+let state = JSON.parse(JSON.stringify(SEED));
+let isAdmin = false, activeLoanId = null;
+let db = null;
+
+function saveState(){
+  if(db){
+    db.ref('intellect').set(state).catch(e=>console.error('Firebase save error:',e));
+  }
 }
-function saveState(){localStorage.setItem('intellect_v3',JSON.stringify(state));}
-let state=loadState(), isAdmin=false, activeLoanId=null;
+
+function initFirebase(){
+  try{
+    firebase.initializeApp(FB_CONFIG);
+    db = firebase.database();
+    // Show loading indicator
+    document.body.innerHTML += '<div id="fb-loading" style="position:fixed;inset:0;background:#0f1117;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:12px"><div style="font-family:sans-serif;color:#c8972a;font-size:18px;font-weight:700">Intellect</div><div style="color:#8b91a8;font-size:13px">Connecting...</div></div>';
+    // Listen for real-time changes
+    db.ref('intellect').on('value', snap => {
+      const data = snap.val();
+      if(data){
+        state = data;
+      } else {
+        // First time — seed the database
+        db.ref('intellect').set(SEED);
+        state = JSON.parse(JSON.stringify(SEED));
+      }
+      // Remove loading screen
+      const loader = document.getElementById('fb-loading');
+      if(loader) loader.remove();
+      // If already logged in, re-render
+      if(document.getElementById('app').style.display !== 'none'){
+        renderAll();
+      }
+    });
+  } catch(e){
+    console.error('Firebase init error:',e);
+    const loader = document.getElementById('fb-loading');
+    if(loader) loader.remove();
+  }
+}
+
+// Init Firebase after page loads
+window.addEventListener('load', initFirebase);
 
 // ════════════════════════════════════════════════════
 //  HELPERS
@@ -920,5 +970,7 @@ function populateDropdowns(){
   ['mc-date','nl-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </body>
 </html>
